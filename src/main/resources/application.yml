@@ -1,0 +1,8 @@
+spring:
+  mongodb:
+    uri: mongodb://localhost:27017/event_platform
+
+app:
+  security:
+    jwt-secret: I58NPfUR/iRudTn7waU56qabooZP2rOypE2klqc9Z14=
+    jwt-expiration: 86400000
