@@ -19,20 +19,25 @@ public class ApiKeyAuthenticationFilter extends OncePerRequestFilter {
     private final ProjectRepository projectRepository;
 
     @Override
-    protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain) throws ServletException, IOException {
+    protected void doFilterInternal(HttpServletRequest request,
+                                    HttpServletResponse response,
+                                    FilterChain filterChain)
+            throws ServletException, IOException {
 
         String apiKey = request.getHeader("X-API-KEY");
 
-        if (apiKey != null) {
-            Project project = projectRepository.findByApiKey(apiKey).orElseThrow(() -> new RuntimeException("Invalid API Key"));
+        if (request.getRequestURI().startsWith("/events")) {
 
-            ProjectContext.setProjectId(project.getId());
+            if (apiKey == null) {
+                response.sendError(HttpServletResponse.SC_UNAUTHORIZED, "Missing API Key");
+                return;
+            }
+
+            Project project = projectRepository.findByApiKey(apiKey)
+                    .orElseThrow(() -> new RuntimeException("Invalid API Key"));
+            request.setAttribute("projectId", project.getId());
         }
 
-        try {
-            filterChain.doFilter(request, response);
-        } finally {
-            ProjectContext.clear(); // prevent leakage
-        }
+        filterChain.doFilter(request, response);
     }
 }
